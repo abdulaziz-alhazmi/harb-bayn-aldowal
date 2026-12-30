@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>حرب بين الدول</title>
+<style>
+:root{--bg:#141a12;--panel:#1f2a1c;--panel2:#2a3a25;--ink:#f2f0e4;--muted:#c9c4a8;--accent:#e8b93c;--accent2:#7fb069;--danger:#e4572e;--line:#46543c;--btn:#2e4028;--btnink:#f7f5e8}
+@media (prefers-color-scheme: light){:root{--bg:#e9e7d8;--panel:#f7f5ea;--panel2:#e3e0c9;--ink:#232a1e;--muted:#5a6046;--accent:#9a6b00;--accent2:#3e7a34;--danger:#b23a17;--line:#b9bda0;--btn:#3e5a34;--btnink:#ffffff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+main{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.7rem;margin:.2em 0 .3em;line-height:1.35}
+h1:focus{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.scene{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:1.12rem;line-height:1.9;white-space:pre-line}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:1rem}
+.bar{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--accent2)}
+.bar.enemy i{background:var(--danger)}
+.barlabel{font-size:1rem;margin-top:8px}
+.choices{display:grid;gap:10px;margin-top:16px}
+button.choice{min-height:56px;width:100%;text-align:right;font-size:1.15rem;line-height:1.5;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--btn);color:var(--btnink);cursor:pointer;font-family:inherit}
+button.choice:active{transform:scale(.99)}
+button.choice:focus-visible,#stopBtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.choice .hint{display:block;font-size:.95rem;opacity:.85}
+#stopBtn{display:none;width:100%;min-height:52px;margin-top:12px;font-size:1.1rem;border-radius:12px;border:2px solid var(--danger);background:var(--panel);color:var(--ink);cursor:pointer;font-family:inherit}
+#notice{margin-top:12px;font-size:1rem;color:var(--accent);min-height:1.4em}
+.version{color:var(--muted);font-size:.95rem;margin-top:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title" tabindex="-1">حرب بين الدول</h1>
+<div id="bars"></div>
+<div class="stats" id="stats" aria-label="حالة المحارب"></div>
+<div class="scene" id="scene"></div>
+<button id="stopBtn" type="button">إيقاف الصوت</button>
+<div class="choices" id="choices" role="group" aria-label="الخيارات"></div>
+<p id="notice" role="status"></p>
+<p class="version">الإصدار 1 — حرب خيالية على جزيرة تدريب، بجيوش دول حقيقية تتنافس على كأس العالم العسكري.</p>
+<div class="sr" aria-hidden="true">
+<audio preload="auto" src="assets/voice/cmd_intro.mp3"></audio>
+<audio preload="none" src="assets/voice/cmd_story.mp3"></audio>
+<audio preload="none" src="assets/voice/cmd_order.mp3"></audio>
+<audio preload="none" src="assets/voice/cmd_win.mp3"></audio>
+<audio preload="none" src="assets/voice/cmd_lose.mp3"></audio>
+<audio preload="none" src="assets/voice/cmd_rank.mp3"></audio>
+<audio preload="none" src="assets/voice/sgt_attack.mp3"></audio>
+<audio preload="none" src="assets/voice/sgt_hit.mp3"></audio>
+<audio preload="none" src="assets/voice/sgt_base.mp3"></audio>
+<audio preload="none" src="assets/voice/sgt_train.mp3"></audio>
+<audio preload="none" src="assets/voice/radio_start.mp3"></audio>
+<audio preload="none" src="assets/voice/radio_supply.mp3"></audio>
+<audio preload="none" src="assets/voice/radio_enemy.mp3"></audio>
+<audio preload="none" src="assets/voice/radio_win.mp3"></audio>
+<audio preload="none" src="assets/voice/tank_go.mp3"></audio>
+<audio preload="none" src="assets/voice/tank_hit.mp3"></audio>
+<audio preload="none" src="assets/voice/pilot_jet.mp3"></audio>
+<audio preload="none" src="assets/voice/pilot_sea.mp3"></audio>
+<audio preload="none" src="assets/voice/enemy_taunt.mp3"></audio>
+<audio preload="none" src="assets/voice/enemy_angry.mp3"></audio>
+<audio preload="auto" src="assets/sfx/explosion.mp3"></audio>
+<audio preload="none" src="assets/sfx/explosion_far.mp3"></audio>
+<audio preload="none" src="assets/sfx/machinegun.mp3"></audio>
+<audio preload="none" src="assets/sfx/rifle.mp3"></audio>
+<audio preload="none" src="assets/sfx/cannon.mp3"></audio>
+<audio preload="none" src="assets/sfx/missile.mp3"></audio>
+<audio preload="none" src="assets/sfx/jet.mp3"></audio>
+<audio preload="none" src="assets/sfx/tank.mp3"></audio>
+<audio preload="none" src="assets/sfx/helicopter.mp3"></audio>
+<audio preload="auto" src="assets/sfx/radio_static.mp3"></audio>
+<audio preload="none" src="assets/sfx/radio_real.mp3"></audio>
+<audio preload="none" src="assets/sfx/siren.mp3"></audio>
+<audio preload="none" src="assets/sfx/crash.mp3"></audio>
+<audio preload="none" src="assets/sfx/reload.mp3"></audio>
+<audio preload="none" src="assets/sfx/steps.mp3"></audio>
+<audio preload="none" src="assets/sfx/run.mp3"></audio>
+<audio preload="none" src="assets/sfx/fanfare.mp3"></audio>
+<audio preload="none" src="assets/sfx/cheer.mp3"></audio>
+<audio preload="none" src="assets/sfx/market.mp3"></audio>
+<audio preload="none" src="assets/sfx/harbor.mp3"></audio>
+<audio preload="none" src="assets/sfx/ship_horn.mp3"></audio>
+<audio preload="none" src="assets/sfx/truck.mp3"></audio>
+<audio preload="none" src="assets/sfx/door.mp3"></audio>
+<audio preload="none" src="assets/sfx/thunder.mp3"></audio>
+</div>
+</main>
+<script>
+"use strict";
+var V=function(n){return "assets/voice/"+n+".mp3"};
+var S=function(n){return "assets/sfx/"+n+".mp3"};
+
+/* ---------- audio engine: chained real recordings, no synthesis ---------- */
+var player=new Audio(); player.preload="auto";
+var seqToken=0, seqDone=null, capTimer=null, watchdog=null;
+var stopBtn=document.getElementById("stopBtn");
+function notice(t){document.getElementById("notice").textContent=t||"";}
+function clearTimers(){if(capTimer)clearTimeout(capTimer);if(watchdog)clearTimeout(watchdog);capTimer=watchdog=null;}
+function stopAudio(finish){
+  seqToken++; clearTimers();
+  try{player.pause();}catch(e){}
+  stopBtn.style.display="none";
+  var cb=seqDone; seqDone=null;
+  if(finish&&cb)cb();
+}
+stopBtn.addEventListener("click",function(){stopAudio(true);notice("توقف الصوت.");});
+function playSeq(items,onDone){
+  stopAudio(false);
+  if(P.muted){notice("الصوت مكتوم. شغّله من حالة المحارب والإعدادات.");if(onDone)onDone();return;}
+  var token=++seqToken; seqDone=onDone||null;
+  var i=0;
+  stopBtn.style.display="block";
+  function next(){
+    if(token!==seqToken)return;
+    clearTimers();
+    if(i>=items.length){stopBtn.style.display="none";var cb=seqDone;seqDone=null;if(cb)cb();return;}
+    var item=items[i++]; var src=typeof item==="string"?item:item.src; var cap=typeof item==="string"?0:(item.cap||0);
+    var advanced=false;
+    function advance(){if(advanced||token!==seqToken)return;advanced=true;next();}
+    player.onended=advance;
+    player.onerror=function(){notice("تعذّر تشغيل مقطع صوتي، أكملنا للذي بعده.");advance();};
+    player.src=src;
+    var p=player.play();
+    if(p&&p.catch)p.catch(function(){notice("المتصفح منع الصوت. اضغط أي خيار مرة ثانية لتشغيله.");advance();});
+    if(cap>0)capTimer=setTimeout(advance,cap*1000);
+    watchdog=setTimeout(advance,16000);
+  }
+  next();
+}
+
+/* ---------- data ---------- */
+var COUNTRIES=[
+ {name:"السعودية",fire:8,armor:8,speed:6,morale:9,special:"صقر الصحراء"},
+ {name:"مصر",fire:8,armor:7,speed:6,morale:8,special:"نيل النار"},
+ {name:"الأردن",fire:7,armor:7,speed:8,morale:8,special:"نشامى الجبل"},
+ {name:"المغرب",fire:7,armor:6,speed:9,morale:8,special:"أسود الأطلس"},
+ {name:"العراق",fire:9,armor:7,speed:5,morale:8,special:"رعد الرافدين"},
+ {name:"الإمارات",fire:8,armor:8,speed:7,morale:7,special:"صقور الخليج"},
+ {name:"الكويت",fire:7,armor:8,speed:6,morale:8,special:"درع الخليج"},
+ {name:"تركيا",fire:9,armor:8,speed:6,morale:7,special:"ذئب الأناضول"},
+ {name:"فرنسا",fire:8,armor:7,speed:8,morale:7,special:"عاصفة باريس"},
+ {name:"بريطانيا",fire:8,armor:8,speed:7,morale:7,special:"أسد لندن"},
+ {name:"أمريكا",fire:10,armor:8,speed:7,morale:6,special:"نسر الحرية"},
+ {name:"اليابان",fire:7,armor:7,speed:10,morale:8,special:"سيف الساموراي"},
+ {name:"البرازيل",fire:8,armor:6,speed:9,morale:8,special:"إعصار الأمازون"},
+ {name:"الهند",fire:9,armor:6,speed:6,morale:8,special:"نمر البنغال"}
+];
+var CAMPAIGNS=[
+ {name:"معركة الميناء",desc:"سفن العدو تقترب من الميناء، والرافعات والحديد حولك.",hp:90,reward:120,xp:30,intro:[S("ship_horn"),S("harbor"),V("pilot_sea")],terrain:"الميناء"},
+ {name:"معركة الصحراء",desc:"رمال واسعة ودبابات تتحرك من بعيد تحت الشمس.",hp:100,reward:140,xp:35,intro:[S("tank"),V("tank_go")],terrain:"الصحراء"},
+ {name:"معركة الجبل",desc:"قمم عالية وطريق ضيق، والعدو متمركز فوق.",hp:110,reward:160,xp:40,intro:[S("helicopter"),V("radio_enemy")],terrain:"الجبل"},
+ {name:"معركة المدينة",desc:"شوارع ومبانٍ، وكل زاوية ممكن تخفي كمينًا.",hp:120,reward:190,xp:50,intro:[S("siren"),S("rifle"),V("sgt_attack")],terrain:"المدينة"},
+ {name:"معركة البحر",desc:"أسطولك في عرض البحر، وصواريخ العدو جاية من الأفق.",hp:130,reward:220,xp:60,intro:[S("ship_horn"),S("missile"),V("radio_start")],terrain:"البحر"},
+ {name:"المعركة الكبرى",desc:"جيش الجنرال كاسر كاملًا بانتظارك. هذه معركة الكأس!",hp:170,reward:400,xp:120,intro:[S("thunder"),V("enemy_taunt"),S("explosion_far")],terrain:"الوادي الكبير",lockWins:3}
+];
+var RANKS=[[0,"جندي"],[40,"عريف"],[100,"رقيب"],[200,"ملازم"],[350,"نقيب"],[550,"رائد"],[800,"عقيد"],[1150,"لواء"],[1600,"فريق"],[2200,"مشير"]];
+var EVENTS=[
+ "قصف مدفعي يهز الأرض حول موقعك، والغبار يغطي الميدان.",
+ "دبابات العدو تتقدم من الشرق، وصوت جنازيرها يقترب.",
+ "طائرات العدو تمر فوقك، وصفيرها يقطع السماء.",
+ "رفاقك يصرخون: العدو يتراجع من الجهة اليسرى، اضغطوا عليهم!",
+ "مروحيات الإمداد تقترب من خلف التل.",
+ "الجنرال كاسر يرسل تهديدًا باللاسلكي، ورفاقك يضحكون.",
+ "دخان كثيف يغطي الميدان، والرؤية صعبة.",
+ "قناصة العدو فوق المبنى المقابل، انتبه لرأسك!",
+ "شاحنات ذخيرة وصلت خلف خطك، المعنويات ارتفعت.",
+ "انفجار قريب يرمي التراب فوق خوذتك."
+];
+var COMRADES=[
+ {who:"الرقيب صقر",text:"صقر يربّت على كتفك: «يا بطل، أول يوم دخلت القاعدة كنت ترتجف، واليوم العدو هو اللي يرتجف من اسمك!»",clip:V("sgt_base")},
+ {who:"سائق الدبابة راكان",text:"راكان يضحك وهو يمسح زيت المحرك: «دبابتي ما تخون، بس إذا سمعت صوتها يزأر، اعرف إن النصر قريب.»",clip:V("tank_go")},
+ {who:"الطيار ناصر",text:"ناصر ينزع خوذته: «من فوق أشوف الميدان كله، وأشوفك دايمًا في المقدمة. كمل يا بطل.»",clip:V("pilot_jet")},
+ {who:"عامل اللاسلكي سالم",text:"سالم يعدّل سماعته: «كل نداءات القيادة تمر عندي، وكلها تقول: هذا المحارب ما يتراجع.»",clip:V("radio_win")},
+ {who:"القائد فهد",text:"القائد فهد ينظر للخريطة: «الكأس قريب يا بطل، بس لا تستعجل. المحارب الذكي يختار لحظته.»",clip:V("cmd_order")}
+];
+var CITY=[
+ {text:"في سوق المدينة، بائع يناديك ويعطيك تمرًا وماءً باردًا، ويقول: «لأبطالنا كل شيء مجانًا!» معنوياتك ارتفعت.",clip:S("market"),morale:10},
+ {text:"أطفال المدينة يركضون حولك ويهتفون باسم دولتك. قلبك كبر، وطاقتك رجعت.",clip:S("cheer"),energy:15},
+ {text:"عجوز عند باب بيتها تدعو لك بالنصر والسلامة. صحتك تحسنت.",clip:S("steps"),health:10},
+ {text:"في مقهى المدينة تسمع أخبار الجبهة من الراديو، وتتعلم حركة العدو القادمة. خبرة إضافية!",clip:S("radio_real"),xp:10}
+];
+
+/* ---------- state & save ---------- */
+var SAVE_KEY="harb-bayn-aldowal-save-v1";
+function freshPlayer(){return{country:0,day:1,health:100,energy:100,morale:80,coins:200,xp:0,wins:0,losses:0,armorUp:0,cannonUp:0,missileUp:0,muted:false,started:false};}
+var P=freshPlayer();
+function clampP(){
+  function c(v,a,b,d){v=Number(v);return isFinite(v)?Math.max(a,Math.min(b,Math.round(v))):d;}
+  P.country=c(P.country,0,COUNTRIES.length-1,0);P.day=c(P.day,1,9999,1);
+  P.health=c(P.health,1,100,100);P.energy=c(P.energy,0,100,100);P.morale=c(P.morale,0,100,80);
+  P.coins=c(P.coins,0,999999,200);P.xp=c(P.xp,0,999999,0);P.wins=c(P.wins,0,9999,0);P.losses=c(P.losses,0,9999,0);
+  P.armorUp=c(P.armorUp,0,5,0);P.cannonUp=c(P.cannonUp,0,5,0);P.missileUp=c(P.missileUp,0,5,0);
+  P.muted=!!P.muted;P.started=!!P.started;
+}
+function save(silent){
+  clampP();
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(P));if(!silent)notice("تم الحفظ على هذا الجوال والمتصفح.");return true;}
+  catch(e){if(!silent)notice("تعذّر الحفظ في هذا المتصفح، تقدمك باقٍ في هذه الجلسة.");return false;}
+}
+function load(){
+  try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;var d=JSON.parse(raw);if(!d||typeof d!=="object")return false;P=Object.assign(freshPlayer(),d);clampP();return P.started;}
+  catch(e){return false;}
+}
+var hasSave=load();
+function rank(){var r=RANKS[0][1];for(var i=0;i<RANKS.length;i++)if(P.xp>=RANKS[i][0])r=RANKS[i][1];return r;}
+function country(){return COUNTRIES[P.country];}
+
+/* ---------- rendering ---------- */
+var titleEl=document.getElementById("title"),sceneEl=document.getElementById("scene"),
+    choicesEl=document.getElementById("choices"),statsEl=document.getElementById("stats"),barsEl=document.getElementById("bars");
+var currentChoices=[];
+function renderStats(){
+  statsEl.innerHTML="";
+  ["الدولة: "+country().name,"الرتبة: "+rank(),"اليوم: "+P.day,"الصحة: "+P.health,"الطاقة: "+P.energy,"المعنويات: "+P.morale,"العملات: "+P.coins,"الانتصارات: "+P.wins].forEach(function(t){
+    var s=document.createElement("span");s.className="stat";s.textContent=t;statsEl.appendChild(s);
+  });
+}
+function render(title,text,choices,barsHtml){
+  stopAudio(false);notice("");
+  titleEl.textContent=title;sceneEl.textContent=text;
+  barsEl.innerHTML=barsHtml||"";
+  renderStats();
+  choicesEl.innerHTML="";currentChoices=choices.slice(0,9);
+  currentChoices.forEach(function(c,i){
+    var b=document.createElement("button");b.type="button";b.className="choice";
+    b.setAttribute("aria-label",(i+1)+" - "+c.label+(c.hint?". "+c.hint:""));
+    b.innerHTML="";
+    b.appendChild(document.createTextNode((i+1)+" - "+c.label));
+    if(c.hint){var h=document.createElement("span");h.className="hint";h.textContent=c.hint;b.appendChild(h);}
+    b.addEventListener("click",function(){
+      if(b.disabled)return;
+      Array.prototype.forEach.call(choicesEl.children,function(x){x.disabled=true;});
+      c.fn();
+    });
+    choicesEl.appendChild(b);
+  });
+  titleEl.focus({preventScroll:false});
+  window.scrollTo(0,0);
+}
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var map={"1":1,"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9};
+  var n=map[e.key];if(!n)return;
+  var btn=choicesEl.children[n-1];
+  if(btn&&!btn.disabled)btn.click();
+});
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pickEnemy(){var i;do{i=rnd(0,COUNTRIES.length-1);}while(i===P.country);return i;}
+
+/* ---------- screens ---------- */
+function home(){
+  render("حرب بين الدول",
+   "السلام عليكم يا بطل! هذه حرب خيالية قوية بين جيوش دول حقيقية على جزيرة تدريب، والفائز يرفع كأس العالم العسكري.\nأنت محارب في جيش "+country().name+"، رتبتك "+rank()+"، وانتصاراتك "+P.wins+".\nاختر برقم من واحد إلى تسعة، أو اضغط الرقم في لوحة المفاتيح.",
+   [
+    {label:"اختبار الصوت الكامل",hint:"لاسلكي وقائد وانفجارات وأسلحة وطائرات",fn:function(){soundTest("full");}},
+    {label:"اختبار المؤثرات فقط",hint:"رشاش ومدفع وصاروخ وانفجار ودبابة ومروحية",fn:function(){soundTest("sfx");}},
+    {label:"اختبار اللاسلكي فقط",hint:"تشويش حقيقي ونداءات سالم",fn:function(){soundTest("radio");}},
+    {label:"اختبار أصوات الشخصيات",hint:"القائد والرقيب وسالم وراكان وناصر والجنرال كاسر",fn:function(){soundTest("voices");}},
+    {label:"ابدأ الحرب فورًا",hint:"معركة مباشرة بجيش "+country().name,fn:function(){startBattle(rnd(0,4));}},
+    {label:"اختر دولتك",hint:"أربع عشرة دولة حقيقية، لكل دولة سلاح خاص",fn:function(){countryPage(0);}},
+    {label:hasSave?"أكمل من الحفظ":"أكمل من الحفظ، لا يوجد حفظ بعد",hint:hasSave?"يرجعك لحملاتك وقاعدتك":"ابدأ معركة أو اختر دولة وسيُحفظ تقدمك",fn:function(){
+       if(hasSave){campaigns();}else{render("لا يوجد حفظ بعد","ما عندك حفظ محفوظ على هذا الجوال والمتصفح بعد.\nابدأ الحرب فورًا من الخيار خمسة في الرئيسية، أو اختر دولتك من الخيار ستة، وبعدها يُحفظ تقدمك تلقائيًا.",
+        [{label:"ابدأ الحرب فورًا",fn:function(){startBattle(rnd(0,4));}},{label:"اختر دولتك",fn:function(){countryPage(0);}},{label:"رجوع للرئيسية",fn:home}]);}
+    }},
+    {label:"القاعدة وحياة المحارب",hint:"نوم وأكل وتدريب ومستشفى وسوق ومدينة ورفاق",fn:base},
+    {label:"كيف تلعب وحالة المحارب",hint:"شرح اللعب والرتب والحفظ وكتم الصوت",fn:help}
+   ]);
+}
+function soundTest(kind){
+  var seqs={
+    full:[{src:S("radio_static"),cap:1.5},V("cmd_intro"),{src:S("explosion"),cap:3},{src:S("machinegun"),cap:2},{src:S("cannon"),cap:2.5},{src:S("missile"),cap:3},{src:S("jet"),cap:3},{src:S("tank"),cap:3},{src:S("helicopter"),cap:3},V("radio_enemy"),V("enemy_taunt"),{src:S("fanfare"),cap:3}],
+    sfx:[{src:S("reload"),cap:0.9},{src:S("rifle"),cap:2.5},{src:S("machinegun"),cap:2},{src:S("cannon"),cap:2.5},{src:S("explosion"),cap:3},{src:S("missile"),cap:3},{src:S("tank"),cap:3},{src:S("helicopter"),cap:3},{src:S("jet"),cap:3},{src:S("crash"),cap:2.5}],
+    radio:[{src:S("radio_static"),cap:1.7},{src:S("radio_real"),cap:3.5},V("radio_start"),V("radio_supply"),V("radio_win")],
+    voices:[V("cmd_intro"),V("sgt_attack"),V("radio_start"),V("tank_go"),V("pilot_jet"),V("enemy_taunt")]
+  };
+  var names={full:"اختبار الصوت الكامل",sfx:"اختبار المؤثرات",radio:"اختبار اللاسلكي",voices:"اختبار أصوات الشخصيات"};
+  P.muted=false;
+  render(names[kind],"الصوت يشتغل الآن. اسمعه للنهاية، أو اضغط إيقاف الصوت، أو اختر رجوع في أي وقت.\nكل المؤثرات تسجيلات حقيقية مرخصة، واللاسلكي فيه تشويش حقيقي تحت صوت سالم.",
+   [{label:"إعادة الاختبار",fn:function(){soundTest(kind);}},
+    {label:"ابدأ الحرب فورًا",fn:function(){startBattle(rnd(0,4));}},
+    {label:"رجوع للرئيسية",fn:home}]);
+  playSeq(seqs[kind],function(){notice("خلص اختبار الصوت. إذا سمعته واضح، أنت جاهز للحرب يا بطل!");});
+}
+function countryPage(page){
+  var per=7,start=page*per,slice=COUNTRIES.slice(start,start+per);
+  var choices=slice.map(function(c,i){
+    return{label:"جيش "+c.name,hint:"نار "+c.fire+"، درع "+c.armor+"، سرعة "+c.speed+"، معنويات "+c.morale+"، السلاح الخاص: "+c.special,
+      fn:function(){P.country=start+i;P.started=true;hasSave=true;save(true);
+        render("اخترت جيش "+c.name,"أهلًا بك في جيش "+c.name+" يا بطل!\nقوة النار "+c.fire+"، الدرع "+c.armor+"، السرعة "+c.speed+"، المعنويات "+c.morale+".\nسلاحك الخاص في المعركة: "+c.special+".\nالآن اختر حملتك وابدأ الحرب.",
+         [{label:"الحملات والمعارك",fn:campaigns},{label:"معركة فورية",fn:function(){startBattle(rnd(0,4));}},{label:"القاعدة وحياة المحارب",fn:base},{label:"رجوع لاختيار الدولة",fn:function(){countryPage(page);}}]);
+        playSeq([S("fanfare"),V("cmd_intro")]);
+      }};
+  });
+  if(start+per<COUNTRIES.length)choices.push({label:"الدول التالية",fn:function(){countryPage(page+1);}});
+  if(page>0)choices.push({label:"الدول السابقة",fn:function(){countryPage(page-1);}});
+  choices.push({label:"رجوع للرئيسية",fn:home});
+  render("اختر دولتك","اختر جيش دولتك الحقيقية. كل دولة لها قوة نار ودرع وسرعة ومعنويات وسلاح خاص يضرب مرة واحدة في كل معركة ضربة قوية.\nدولتك الحالية: "+country().name+".",choices);
+}
+function campaigns(){
+  var choices=CAMPAIGNS.map(function(c,i){
+    var locked=c.lockWins&&P.wins<c.lockWins;
+    return{label:c.name+(locked?"، مقفلة":""),hint:locked?("تحتاج "+c.lockWins+" انتصارات، عندك "+P.wins):(c.desc+" المكافأة "+c.reward+" عملة."),
+      fn:function(){
+        if(locked){render(c.name+" مقفلة","المعركة الكبرى ضد الجنرال كاسر تحتاج "+c.lockWins+" انتصارات أولًا، وعندك "+P.wins+".\nاكسب معارك ثانية وارجع له، الكأس ينتظرك!",
+          [{label:"الحملات والمعارك",fn:campaigns},{label:"القاعدة وحياة المحارب",fn:base},{label:"رجوع للرئيسية",fn:home}]);return;}
+        startBattle(i);
+      }};
+  });
+  choices.push({label:"القاعدة وحياة المحارب",fn:base});
+  choices.push({label:"تغيير الدولة",fn:function(){countryPage(0);}});
+  choices.push({label:"رجوع للرئيسية",fn:home});
+  render("الحملات والمعارك","جيش "+country().name+" جاهز يا "+rank()+"!\nاختر معركتك. عدوك دولة حقيقية ثانية يقودها الجنرال كاسر، وكل معركة جولات قرارات بالأسلحة واللاسلكي والدبابات والطائرات.",choices);
+}
+
+/* ---------- battle ---------- */
+var B=null;
+function battleBars(){
+  var pp=Math.max(0,Math.round(B.php/B.phpMax*100)),ep=Math.max(0,Math.round(B.ehp/B.ehpMax*100));
+  return '<div class="barlabel">جيشك ('+country().name+'): '+Math.max(0,B.php)+' من '+B.phpMax+'</div><div class="bar"><i style="width:'+pp+'%"></i></div>'+
+         '<div class="barlabel">جيش العدو ('+COUNTRIES[B.enemy].name+'): '+Math.max(0,B.ehp)+' من '+B.ehpMax+'</div><div class="bar enemy"><i style="width:'+ep+'%"></i></div>';
+}
+function startBattle(ci){
+  P.started=true;hasSave=true;
+  if(P.energy<15){render("طاقتك منخفضة","طاقتك "+P.energy+" فقط يا بطل، المحارب التعبان يخسر.\nروح القاعدة: نام أو كل، وبعدها ارجع للحرب.",
+    [{label:"القاعدة وحياة المحارب",fn:base},{label:"رجوع للرئيسية",fn:home}]);return;}
+  var camp=CAMPAIGNS[ci],enemy=pickEnemy();
+  var bag=EVENTS.map(function(_,i){return i;});
+  for(var i=bag.length-1;i>0;i--){var j=rnd(0,i);var t=bag[i];bag[i]=bag[j];bag[j]=t;}
+  B={ci:ci,enemy:enemy,php:100+P.armorUp*8,phpMax:100+P.armorUp*8,ehp:camp.hp,ehpMax:camp.hp,round:1,
+     missiles:2+P.missileUp,airCd:0,supply:2,special:true,bag:bag,event:EVENTS[bag.pop()]};
+  P.energy=Math.max(0,P.energy-10);save(true);
+  render(camp.name+" ضد "+COUNTRIES[enemy].name,
+   camp.desc+"\nجيشك: "+country().name+" بقيادتك يا "+rank()+". جيش العدو: "+COUNTRIES[enemy].name+" بقيادة الجنرال كاسر.\nاسمع بداية المعركة، وبعدها اختر سلاحك من الخيارات.",
+   [{label:"إلى القتال",hint:"اختر أسلحتك جولة بعد جولة",fn:battleScreen},
+    {label:"انسحاب قبل البداية",fn:function(){render("انسحبت قبل البداية","رجعت للقاعدة قبل ما تبدأ المعركة. جهّز نفسك وارجع أقوى يا بطل.",
+      [{label:"الحملات والمعارك",fn:campaigns},{label:"القاعدة وحياة المحارب",fn:base},{label:"رجوع للرئيسية",fn:home}]);}}],
+   battleBars());
+  playSeq(camp.intro.concat([S("explosion_far"),V("cmd_order")]));
+}
+function battleScreen(){
+  var c=country();
+  render(CAMPAIGNS[B.ci].name+" — الجولة "+B.round,
+   B.event+"\nجيشك "+Math.max(0,B.php)+"، جيش العدو "+Math.max(0,B.ehp)+". صواريخك "+B.missiles+"، إمداد اللاسلكي "+B.supply+"، سلاحك الخاص "+(B.special?"جاهز":"استعملته")+(B.airCd>0?"، الغارة الجوية تجهز بعد "+B.airCd+" جولة":"، الغارة الجوية جاهزة")+".\nاختر ضربتك يا بطل:",
+   [
+    {label:"نار الرشاش الكثيفة",hint:"ضربة سريعة مضمونة",fn:function(){attack("mg");}},
+    {label:"قصف المدفعية",hint:"ضربة قوية، وأقوى مع ترقيات السوق",fn:function(){attack("cannon");}},
+    {label:"إطلاق صاروخ",hint:"بقي عندك "+B.missiles,fn:function(){attack("missile");}},
+    {label:"تقدم الدبابات مع راكان",hint:"ضربة ودرع في نفس الوقت",fn:function(){attack("tank");}},
+    {label:"غارة جوية مع النسر ناصر",hint:B.airCd>0?("تجهز بعد "+B.airCd+" جولة"):"ضربة جوية كبيرة",fn:function(){attack("air");}},
+    {label:"السلاح الخاص: "+c.special,hint:B.special?"مرة واحدة في المعركة، ضربة مدمرة":"استعملته في هذه المعركة",fn:function(){attack("special");}},
+    {label:"دفاع وتمركز",hint:"تقلل ضرر العدو وترفع المعنويات",fn:function(){attack("defend");}},
+    {label:"طلب إمداد باللاسلكي من سالم",hint:"بقي "+B.supply+"، يصلح جيشك ويجيب ذخيرة",fn:function(){attack("supply");}},
+    {label:"حالة المعركة والانسحاب",fn:battleStatus}
+   ],battleBars());
+}
+function battleStatus(){
+  render("حالة المعركة",
+   "المعركة: "+CAMPAIGNS[B.ci].name+" في "+CAMPAIGNS[B.ci].terrain+". الجولة "+B.round+".\nجيشك "+country().name+": "+Math.max(0,B.php)+" من "+B.phpMax+".\nجيش العدو "+COUNTRIES[B.enemy].name+": "+Math.max(0,B.ehp)+" من "+B.ehpMax+".\nصواريخك "+B.missiles+"، إمدادك "+B.supply+"، صحتك "+P.health+"، معنوياتك "+P.morale+".",
+   [{label:"انسحاب تكتيكي من المعركة",hint:"تخسر مكافأة المعركة بس تحفظ جيشك",fn:function(){endBattle("retreat");}},
+    {label:"رجوع للقتال",fn:battleScreen}],battleBars());
+}
+function attack(kind){
+  var c=country(),dmg=0,seq=[],log="",defending=false;
+  if(kind==="missile"&&B.missiles<=0){notice("خلصت صواريخك! اطلب إمدادًا باللاسلكي أو اشترِ من السوق.");battleScreen();return;}
+  if(kind==="air"&&B.airCd>0){notice("الغارة الجوية ما جهزت بعد، باقي "+B.airCd+" جولة.");battleScreen();return;}
+  if(kind==="special"&&!B.special){notice("استعملت سلاحك الخاص في هذه المعركة.");battleScreen();return;}
+  if(kind==="supply"&&B.supply<=0){notice("خلص إمداد اللاسلكي في هذه المعركة.");battleScreen();return;}
+  var crit=Math.random()*100<(c.morale/2+P.morale/10);
+  if(kind==="mg"){dmg=rnd(7,12)+c.fire;seq=[S("machinegun"),S("rifle")];log="رشاشاتك تمطر خطوط العدو بالنار!";}
+  if(kind==="cannon"){dmg=rnd(11,19)+c.fire+P.cannonUp*4;seq=[S("cannon"),S("explosion")];log="مدفعيتك تقصف مواقع العدو قصفًا يهز الأرض!";}
+  if(kind==="missile"){B.missiles--;dmg=rnd(16,26)+c.fire;seq=[S("missile"),S("explosion")];log="صاروخك ينطلق ويصيب قلب جيش العدو!";}
+  if(kind==="tank"){dmg=rnd(10,17)+c.armor;defending=true;seq=[S("tank"),V("tank_hit")];log="دبابات راكان تتقدم وتسحق خط الدفاع الأول!";}
+  if(kind==="air"){B.airCd=3;dmg=rnd(15,25)+c.speed;seq=[V("pilot_jet"),S("jet"),S("explosion")];log="النسر ناصر ينقض من السماء ويمطر العدو بالقنابل!";}
+  if(kind==="special"){B.special=false;dmg=rnd(24,36)+c.fire;seq=[S("siren"),S("missile"),S("explosion"),V("sgt_attack")];log="السلاح الخاص "+c.special+" يضرب ضربة مدمرة! العدو ينهار!";}
+  if(kind==="defend"){defending=true;P.morale=Math.min(100,P.morale+6);seq=[S("steps"),V("cmd_order")];log="تمركزت خلف الدروع ورفعت معنويات رجالك.";}
+  if(kind==="supply"){B.supply--;B.missiles+=1;var heal=rnd(14,24);B.php=Math.min(B.phpMax,B.php+heal);seq=[S("radio_static"),V("radio_supply"),S("truck")];log="سالم جاب الإمداد باللاسلكي! صلحنا "+heal+" من جيشك وزادت صواريخك.";}
+  if(crit&&dmg>0){dmg=Math.round(dmg*1.5);log+=" ضربة قاتلة بمعنويات عالية!";}
+  B.ehp-=dmg;
+  if(dmg>0)log+=" ضرر العدو: "+dmg+".";
+  var enemyLog="";
+  if(B.ehp>0){
+    var dodge=Math.random()*100<c.speed*1.6;
+    if(dodge){enemyLog="العدو رد بالنار، بس سرعتك أنقذتك وتفاديت الضربة!";seq.push(S("explosion_far"));}
+    else{
+      var ed=rnd(7,16)+COUNTRIES[B.enemy].fire;
+      if(defending)ed=Math.round(ed*0.45);
+      ed=Math.max(2,ed-Math.round(c.armor/2)-P.armorUp*2);
+      B.php-=ed;
+      enemyLog="العدو رد بقصف قوي، خسر جيشك "+ed+".";
+      seq.push(S("explosion_far"));
+      if(B.round%3===0)seq.push(V("sgt_hit"));
+      if(B.round%4===0)seq.push(V("enemy_taunt"));
+    }
+  }
+  if(B.airCd>0&&kind!=="air")B.airCd--;
+  B.round++;
+  if(B.bag.length===0)B.bag=EVENTS.map(function(_,i){return i;});
+  B.event=EVENTS[B.bag.pop()];
+  var over=B.ehp<=0?"win":(B.php<=0?"lose":null);
+  render("نتيجة الجولة "+(B.round-1),log+"\n"+enemyLog+"\nجيشك "+Math.max(0,B.php)+"، جيش العدو "+Math.max(0,B.ehp)+". اسمع المعركة، وبعدها أكمل.",
+   [{label:over?"إلى نتيجة المعركة":"أكمل القتال",fn:function(){if(over)endBattle(over);else battleScreen();}}],battleBars());
+  playSeq(seq);
+}
+function endBattle(result){
+  var camp=CAMPAIGNS[B.ci],enemyName=COUNTRIES[B.enemy].name,oldRank=rank();
+  var title,text,seq;
+  if(result==="win"){
+    P.wins++;P.coins+=camp.reward;P.xp+=camp.xp;P.morale=Math.min(100,P.morale+12);
+    P.health=Math.max(20,P.health-rnd(0,12));
+    title="النصر في "+camp.name+"!";
+    text="كسرت جيش "+enemyName+" في "+camp.terrain+" يا بطل!\nالمكافأة: "+camp.reward+" عملة و"+camp.xp+" خبرة. انتصاراتك صارت "+P.wins+"، وعملاتك "+P.coins+".";
+    seq=[S("explosion"),V("enemy_angry"),V("cmd_win"),S("radio_static"),V("radio_win"),S("fanfare"),S("cheer")];
+    if(camp.name==="المعركة الكبرى")text+="\nرفعت كأس العالم العسكري! أنت بطل الدول يا "+rank()+"!";
+  }else if(result==="lose"){
+    P.losses++;P.xp+=10;P.morale=Math.max(10,P.morale-12);P.health=Math.max(15,P.health-rnd(15,30));
+    title="خسارة في "+camp.name;
+    text="جيش "+enemyName+" كسر خطوطك هذه المرة، وتراجعت للقاعدة.\nأخذت 10 خبرة من الدرس. صحتك "+P.health+"، روح المستشفى وارتاح وارجع أقوى.";
+    seq=[S("explosion_far"),V("cmd_lose"),S("steps")];
+  }else{
+    P.morale=Math.max(10,P.morale-5);P.xp+=5;
+    title="انسحاب تكتيكي";
+    text="انسحبت من "+camp.name+" وحفظت جيشك. أخذت 5 خبرة.\nالمحارب الذكي يعرف متى يتراجع ومتى يضرب.";
+    seq=[S("run"),S("truck")];
+  }
+  var newRank=rank();
+  if(newRank!==oldRank){text+="\nترقية! صارت رتبتك "+newRank+" بدل "+oldRank+"!";seq.push(V("cmd_rank"));}
+  save(true);hasSave=true;
+  var ci=B.ci;B=null;
+  render(title,text,[
+    {label:"معركة ثانية من الحملات",fn:campaigns},
+    {label:"إعادة نفس المعركة",fn:function(){startBattle(ci);}},
+    {label:"القاعدة وحياة المحارب",fn:base},
+    {label:"رجوع للرئيسية",fn:home}]);
+  playSeq(seq);
+}
+
+/* ---------- base / warrior life ---------- */
+var comradeIdx=0,cityBag=[];
+function base(){
+  render("القاعدة وحياة المحارب",
+   "أهلًا بك في قاعدة جيش "+country().name+" يا "+rank()+". اليوم "+P.day+".\nصحتك "+P.health+"، طاقتك "+P.energy+"، معنوياتك "+P.morale+"، عملاتك "+P.coins+".\nعيش حياة المحارب: نام، كل، تدرب، تعالج، اشترِ أسلحة، وزر المدينة ورفاقك.",
+   [
+    {label:"النوم والراحة",hint:"يوم جديد، طاقة وصحة كاملة تقريبًا",fn:function(){
+       P.day++;P.energy=100;P.health=Math.min(100,P.health+25);P.morale=Math.min(100,P.morale+5);save(true);
+       baseResult("صباح يوم جديد","نمت نومة محارب عميقة، وصحيت على صوت اللاسلكي وريحة القهوة.\nاليوم "+P.day+"، طاقتك 100، صحتك "+P.health+". الحرب تناديك يا بطل!",[S("radio_static"),V("radio_start")]);}},
+    {label:"الأكل في مطعم القاعدة",hint:"20 عملة، طاقة ومعنويات",fn:function(){
+       if(P.coins<20){baseResult("ما تكفي عملاتك","الأكل بعشرين عملة وعندك "+P.coins+". اكسب معركة وارجع.",[S("market")]);return;}
+       P.coins-=20;P.energy=Math.min(100,P.energy+35);P.morale=Math.min(100,P.morale+8);P.health=Math.min(100,P.health+5);save(true);
+       baseResult("وجبة المحارب","أكلت رز ولحم مع رفاقك، والضحك مالي المطعم.\nطاقتك "+P.energy+"، معنوياتك "+P.morale+"، عملاتك "+P.coins+".",[S("market"),S("cheer")]);}},
+    {label:"التدريب مع الرقيب صقر",hint:"طاقة 25، خبرة ومعنويات",fn:function(){
+       if(P.energy<25){baseResult("تعبان يا بطل","التدريب يحتاج طاقة 25 وعندك "+P.energy+". نام أو كل أولًا.",[V("sgt_base")]);return;}
+       P.energy-=25;var xp=rnd(12,22);P.xp+=xp;P.morale=Math.min(100,P.morale+5);save(true);
+       baseResult("تدريب قوي","صقر صرخ عليك في الميدان لين عرقت، بس صرت أسرع وأقوى.\nأخذت "+xp+" خبرة، خبرتك الكلية "+P.xp+"، رتبتك "+rank()+".",[V("sgt_train"),S("run"),S("machinegun")]);}},
+    {label:"المستشفى العسكري",hint:"40 عملة، صحة كاملة",fn:function(){
+       if(P.coins<40){baseResult("ما تكفي عملاتك","المستشفى بأربعين عملة وعندك "+P.coins+".",[S("steps")]);return;}
+       P.coins-=40;P.health=100;save(true);
+       baseResult("رجعت سليمًا","الأطباء عالجو جروحك، وخرجت من المستشفى واقفًا مثل الجبل.\nصحتك 100، عملاتك "+P.coins+".",[S("door"),S("steps"),V("sgt_base")]);}},
+    {label:"سوق الأسلحة والترقيات",hint:"درع ومدفعية وصواريخ إضافية",fn:shop},
+    {label:"جولة في المدينة",hint:"سوق وناس وأخبار جبهة",fn:function(){
+       if(cityBag.length===0)cityBag=CITY.map(function(_,i){return i;});
+       var ev=CITY[cityBag.splice(rnd(0,cityBag.length-1),1)[0]];
+       if(ev.morale)P.morale=Math.min(100,P.morale+ev.morale);
+       if(ev.energy)P.energy=Math.min(100,P.energy+ev.energy);
+       if(ev.health)P.health=Math.min(100,P.health+ev.health);
+       if(ev.xp)P.xp+=ev.xp;
+       save(true);baseResult("جولة المدينة",ev.text,[ev.clip]);}},
+    {label:"كلام الرفاق",hint:"صقر وراكان وناصر وسالم والقائد فهد",fn:function(){
+       var c=COMRADES[comradeIdx%COMRADES.length];comradeIdx++;
+       baseResult(c.who,c.text,[c.clip]);}},
+    {label:"حالتي ورتبتي والحفظ",hint:"إحصائياتك وحفظ يدوي وكتم الصوت",fn:status},
+    {label:"رجوع للرئيسية",fn:home}
+   ]);
+}
+function baseResult(title,text,seq){
+  render(title,text,[
+    {label:"رجوع للقاعدة",fn:base},
+    {label:"الحملات والمعارك",fn:campaigns},
+    {label:"رجوع للرئيسية",fn:home}]);
+  if(seq)playSeq(seq);
+}
+function shop(){
+  function price(lvl){return 100+lvl*80;}
+  render("سوق الأسلحة والترقيات",
+   "عملاتك "+P.coins+". الترقيات تبقى معك في كل المعارك وتُحفظ.\nدرعك الإضافي مستوى "+P.armorUp+"، مدفعيتك مستوى "+P.cannonUp+"، صواريخك الإضافية مستوى "+P.missileUp+".",
+   [
+    {label:"ترقية الدرع",hint:"مستوى "+P.armorUp+" من 5، السعر "+price(P.armorUp)+" عملة",fn:function(){buy("armorUp","الدرع");}},
+    {label:"ترقية المدفعية",hint:"مستوى "+P.cannonUp+" من 5، السعر "+price(P.cannonUp)+" عملة",fn:function(){buy("cannonUp","المدفعية");}},
+    {label:"صواريخ إضافية",hint:"مستوى "+P.missileUp+" من 5، السعر "+price(P.missileUp)+" عملة",fn:function(){buy("missileUp","الصواريخ الإضافية");}},
+    {label:"رجوع للقاعدة",fn:base}]);
+}
+function buy(key,name){
+  var price=100+P[key]*80;
+  if(P[key]>=5){baseResult(name+" في أعلى مستوى","ترقية "+name+" وصلت للمستوى الخامس والأخير يا بطل!",[S("fanfare")]);return;}
+  if(P.coins<price){baseResult("ما تكفي عملاتك","ترقية "+name+" بسعر "+price+" عملة وعندك "+P.coins+". اكسب معارك وارجع للسوق.",[S("market")]);return;}
+  P.coins-=price;P[key]++;save(true);
+  render("اشتريت ترقية "+name,"صار مستوى "+name+" عندك "+P[key]+"، وعملاتك "+P.coins+".\nجيشك صار أقوى في المعركة الجاية يا بطل!",
+   [{label:"سوق الأسلحة مرة ثانية",fn:shop},{label:"الحملات والمعارك",fn:campaigns},{label:"رجوع للقاعدة",fn:base}]);
+  playSeq([S("reload"),S("cannon")]);
+}
+function status(){
+  var next=null;for(var i=0;i<RANKS.length;i++)if(P.xp<RANKS[i][0]){next=RANKS[i];break;}
+  render("حالة المحارب",
+   "الدولة: "+country().name+". الرتبة: "+rank()+". اليوم: "+P.day+".\nالصحة "+P.health+"، الطاقة "+P.energy+"، المعنويات "+P.morale+".\nالعملات "+P.coins+"، الخبرة "+P.xp+(next?("، الترقية الجاية "+next[1]+" عند خبرة "+next[0]):"، وصلت أعلى رتبة: مشير!")+".\nالانتصارات "+P.wins+"، الخسائر "+P.losses+".\nالترقيات: درع "+P.armorUp+"، مدفعية "+P.cannonUp+"، صواريخ "+P.missileUp+".\nالصوت: "+(P.muted?"مكتوم":"شغال")+". الحفظ على هذا الجوال والمتصفح نفسه.",
+   [
+    {label:"حفظ الآن",fn:function(){P.started=true;hasSave=true;save(false);status();}},
+    {label:P.muted?"تشغيل الصوت":"كتم الصوت",fn:function(){P.muted=!P.muted;save(true);if(P.muted)stopAudio(false);status();if(!P.muted)playSeq([S("radio_static")]);}},
+    {label:"رجوع للقاعدة",fn:base},
+    {label:"رجوع للرئيسية",fn:home}]);
+}
+function help(){
+  render("كيف تلعب وحالة المحارب",
+   "اللعب كله بالخيارات المرقمة من واحد إلى تسعة، وآخر خيار غالبًا هو الرجوع. تقدر تضغط الرقم في لوحة المفاتيح.\nابدأ باختبار الصوت في الخيار واحد، وبعدها ابدأ الحرب فورًا في الخيار خمسة، أو اختر دولتك في الخيار ستة.\nفي المعركة: الرشاش سريع، المدفعية قوية، الصاروخ أقوى بس محدود، الدبابات تضرب وتحمي، الغارة الجوية كبيرة وتحتاج وقتًا لتجهز، والسلاح الخاص مرة واحدة. الدفاع يقلل الضرر، وإمداد سالم باللاسلكي يصلح جيشك.\nاكسب عملات وخبرة، وارتقِ من جندي إلى مشير، وافتح المعركة الكبرى بعد ثلاثة انتصارات.\nفي القاعدة تعيش حياة المحارب: نوم وأكل وتدريب ومستشفى وسوق أسلحة وجولة مدينة وكلام رفاق.\nتقدمك يُحفظ تلقائيًا على هذا الجوال والمتصفح نفسه.",
+   [{label:"حالتي ورتبتي والحفظ",fn:status},
+    {label:"اختبار الصوت الكامل",fn:function(){soundTest("full");}},
+    {label:"رجوع للرئيسية",fn:home}]);
+}
+home();
+</script>
+</body>
+</html>
